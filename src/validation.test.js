@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {paging,movieFields,bool,isImage,isVideo} from './validation.js';
+test('pagination clamps client input',()=>{assert.deepEqual(paging({page:'-5',limit:'100'}),{page:1,limit:48});assert.deepEqual(paging({}),{page:1,limit:12});});
+test('write fields are allowlisted',()=>{assert.deepEqual(movieFields({title:'Movie',published:'false',featured:'true',video:'/evil',_id:'x'}),{title:'Movie',published:false,featured:true});assert.equal(bool('0'),false);});
+test('signature helpers reject invalid headers',()=>{assert.equal(isImage(Buffer.from('not an image')),false);assert.equal(isVideo(Buffer.from('not a video')),false);assert.equal(isImage(Buffer.from([255,216,255])),true);assert.equal(isVideo(Buffer.from('0000ftyp')),true);});

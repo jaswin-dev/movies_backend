@@ -1,0 +1,13 @@
+import mongoose from 'mongoose';
+export const genres=['Action','Adventure','Animation','Comedy','Crime','Documentary','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller'];
+import {qualities,linkSources,maxVersions,slotOf,validVersion} from './downloads.js';
+const downloadSchema=new mongoose.Schema({quality:{type:String,enum:qualities,required:true},version:{type:Number,default:1,validate:validVersion},path:{type:String,required:true},bytes:{type:Number,min:1,required:true},format:{type:String,enum:['MP4','WEBM'],required:true}},{_id:false});
+const linkSchema=new mongoose.Schema({quality:{type:String,enum:qualities,required:true},version:{type:Number,default:1,validate:validVersion},source:{type:String,enum:linkSources,required:true},url:{type:String,required:true,maxlength:4096},bytes:{type:Number,min:1,default:null}},{_id:false});
+const movieSchema=new mongoose.Schema({title:{type:String,required:true,trim:true,maxlength:140},description:{type:String,required:true,trim:true,maxlength:3000},year:{type:Number,required:true,min:1888,max:2100},duration:{type:Number,required:true,min:1,max:1440},genre:{type:String,required:true,enum:genres},rating:{type:Number,min:0,max:10,default:0},poster:{type:String,default:''},video:{type:String,default:''},posterCloudId:{type:String,default:'',select:false},videoCloudId:{type:String,default:'',select:false},playbackMode:{type:String,enum:['auto','upload','url'],default:'auto'},trailerUrl:{type:String,default:'',maxlength:2048},watchUrl:{type:String,default:'',maxlength:4096},languages:{type:String,trim:true,maxlength:180,default:''},downloads:{type:[downloadSchema],default:[],validate:v=>v.length<=4*maxVersions&&new Set(v.map(slotOf)).size===v.length},downloadLinks:{type:[linkSchema],default:[],validate:v=>v.length<=8*maxVersions&&new Set(v.map(x=>slotOf(x)+':'+x.source)).size===v.length},featured:{type:Boolean,default:false},published:{type:Boolean,default:false}},{timestamps:true,optimisticConcurrency:true});
+movieSchema.index({published:1,createdAt:-1});movieSchema.index({published:1,genre:1,createdAt:-1});movieSchema.index({published:1,featured:1,createdAt:-1});movieSchema.index({title:'text',description:'text'});
+movieSchema.index({poster:1,published:1});movieSchema.index({video:1,published:1});
+export const Movie=mongoose.model('Movie',movieSchema);
+const adminSchema=new mongoose.Schema({email:{type:String,required:true,unique:true,lowercase:true,trim:true},passwordHash:{type:String,required:true,select:false}},{timestamps:true});
+export const Admin=mongoose.model('Admin',adminSchema);
+
+export const Settings=mongoose.model('Settings',new mongoose.Schema({_id:String,gdflixOrigin:{type:String,required:true}},{timestamps:true}));
