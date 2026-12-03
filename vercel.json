@@ -1,10 +1,9 @@
 {
-  "hosting": {
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ]
-  }
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "dest": "/src/index.js"
+    }
+  ]
 }
