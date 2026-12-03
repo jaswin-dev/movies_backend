@@ -4,3 +4,4 @@ server/.env
 server/uploads/*
 !server/uploads/.gitkeep
 *.log
+.env
