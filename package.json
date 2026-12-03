@@ -6,7 +6,8 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node src/seed.js",
-    "test": "node --test src/*.test.js"
+    "test": "node --test src/*.test.js",
+    "build" : "npm run build"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
